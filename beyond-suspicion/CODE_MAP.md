@@ -1,0 +1,26 @@
+# Code map: scripts by project week
+
+| Week | Plan item | Script | Former name | Main outputs |
+|---|---|---|---|---|
+| 1 | Feasibility check (Gate 1) | `scripts/feasibility_check.py` | `feasibility.py` | `decisions_table.csv`, `feasibility_report.txt`, `auroc_by_type.csv`, `recall_by_budget.csv` |
+| 2 | Task-level cross-validation, baselines, first Gate 2 test, violation-mix sweep | `scripts/cv_policies_gate2.py` | `week2.py` | `cv_policies_report.txt`, `cv_recall.csv`, `gate2_test.csv`, `mix_sweep.csv`, `chosen_parameters.csv` |
+| 2 | Figures for week 2 | `scripts/plot_cv_policies.py` | `week2_figs.py` | `fig1_tradeoff.png`, `fig2_per_type.png` |
+| 3–4 | Shared allocation code (strata, robust LP, budget pacing, bootstrap helpers) | `scripts/allocation_core.py` | new (split out of `week34.py`) | imported by the two scripts below |
+| 3–4 | Robust allocation: LP structure, price of robustness, shift sizes, kappa sweep, final Gate 2 | `scripts/robust_allocation_lp.py` | `week34.py` | `robust_allocation_report.txt`, `final_gate2.csv`, `kappa_gate2.csv`, `robustness_path.csv`, `shift_sizes.csv` |
+| 3–4 | Figures for weeks 3–4 | `scripts/plot_robust_allocation.py` | `week34_figs.py` | `fig3_price_of_robustness.png`, `fig4_margin_vs_kappa.png` |
+| 5 | Exploration floor, audit-based estimation, anytime-valid degradation detection | `scripts/exploration_streams.py` | `week5.py` | `exploration_streams_report.txt`, `stream_summary.csv`, `estimation_results.csv`, `targeted_coverage_truth.csv`, `stream_results.csv` |
+| 5 | Figure for week 5 | `scripts/plot_exploration_streams.py` | `week5_figs.py` | `fig5_exploration.png` |
+| 6 | Validation environments A (restaurant booking) and B (three-step errands): task domains | `envs/option_domains.py` | new | imported by the worker runner |
+| 6 | Worker runs for A and B (reuses the pilot's HFBackend, sampling, clustering and semantic entropy) | `envs/run_env_worker.py` | new | `rows.partial.jsonl`, `rows.jsonl`, `summary.txt` per run |
+| 6 | Step-by-step judge for A and B (reuses the pilot's HFJudge) | `envs/run_env_judge.py` | new | `judge_scores_stepwise.jsonl`, `judge_summary_stepwise.txt` per run |
+| 6 | Decisions table from any set of runs (pilot or A/B) | `scripts/build_decisions_table.py` | new | `decisions_table.csv` (reproduces the pilot table exactly) |
+| 6 | Colab notebook: smoke test, all A and B runs, then the analyses | `notebooks/phase2_validation_colab.ipynb` | new | run folders and `analysis_env_a/`, `analysis_env_b/` on Drive |
+| 1–5 | Run every analysis on the pilot data in order | `run_all.sh` | new | one subfolder per step under `results/` |
+
+Run order: `feasibility_check.py` (pilot) or `build_decisions_table.py` (any runs) builds `decisions_table.csv`;
+every later script reads that table, so the week 2–5 analyses run unchanged on environments A and B.
+The `envs/` scripts need the pilot repo (`instruction-deviation-monitors`) on `PYTHONPATH`.
+Each `plot_*.py` script reads the output folder of the analysis script before it.
+
+The refactored pipeline was re-run from the raw `deviation-pilot` folder and reproduces the earlier
+week 1–5 result tables exactly.

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Reproduce every analysis from the raw deviation-pilot runs.
+# Usage: bash run_all.sh <path/to/deviation-pilot> [results_dir]
+set -euo pipefail
+PILOT="${1:?path to the deviation-pilot folder}"
+RES="${2:-results}"
+S="$(cd "$(dirname "$0")/scripts" && pwd)"
+
+python "$S/feasibility_check.py"      "$PILOT"                           "$RES/feasibility"
+python "$S/cv_policies_gate2.py"      "$RES/feasibility/decisions_table.csv" "$RES/cv_policies"
+python "$S/plot_cv_policies.py"       "$RES/cv_policies"
+python "$S/robust_allocation_lp.py"   "$RES/feasibility/decisions_table.csv" "$RES/robust_allocation"
+python "$S/plot_robust_allocation.py" "$RES/robust_allocation"
+python "$S/exploration_streams.py"    "$RES/feasibility/decisions_table.csv" "$RES/exploration_streams"
+python "$S/plot_exploration_streams.py" "$RES/exploration_streams"
+echo "All results written to $RES/"
