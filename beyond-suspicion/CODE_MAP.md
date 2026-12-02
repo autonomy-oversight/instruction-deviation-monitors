@@ -17,11 +17,12 @@
 | 6 | Validation environments A (restaurant booking) and B (three-step errands): task domains | `envs/option_domains.py` | new | imported by the worker runner |
 | 6 | Worker runs for A and B (reuses the pilot's HFBackend, sampling, clustering and semantic entropy) | `envs/run_env_worker.py` | new | `rows.partial.jsonl`, `rows.jsonl`, `summary.txt` per run |
 | 6 | Step-by-step judge for A and B (reuses the pilot's HFJudge) | `envs/run_env_judge.py` | new | `judge_scores_stepwise.jsonl`, `judge_summary_stepwise.txt` per run |
-| 6 | Decisions table from any set of runs (pilot or A/B) | `scripts/build_decisions_table.py` | new | `decisions_table.csv` (reproduces the pilot table exactly) |
+| 6 | Audit runs before analysis: inventory, label re-derivation, fault placement, judge alignment, task overlap, tables against raw runs (exit 1 on any failure) | `scripts/audit_runs.py` | new | printed PASS / CHECK report |
+| 6 | Decisions table from any set of runs (pilot or A/B) | `scripts/build_decisions_table.py` | new | `decisions_table.csv` (reproduces the pilot table exactly). For multi-step runs, deviations at steps the fault did not touch are dropped by default (`--unaffected drop`); the old behavior, which labeled them with the condition's type, mislabeled 144 environment B steps |
 | 6 | Colab notebook: smoke test, all A and B runs, then the analyses | `notebooks/phase2_validation_colab.ipynb` | new | run folders and `analysis_env_a/`, `analysis_env_b/` on Drive |
 | 1–5 | Run every analysis on the pilot data in order | `run_all.sh` | new | one subfolder per step under `results/` |
 
-Run order: `feasibility_check.py` (pilot) or `build_decisions_table.py` (any runs) builds `decisions_table.csv`;
+Run order: `audit_runs.py` on the run folders (and on each built table, with `--table`) before any analysis; then `feasibility_check.py` (pilot) or `build_decisions_table.py` (any runs) builds `decisions_table.csv`;
 every later script reads that table, so the week 2–5 analyses run unchanged on environments A and B.
 The `envs/` scripts need the pilot repo (`instruction-deviation-monitors`) on `PYTHONPATH`.
 Each `plot_*.py` script reads the output folder of the analysis script before it.
