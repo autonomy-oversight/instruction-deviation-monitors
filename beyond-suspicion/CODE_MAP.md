@@ -13,6 +13,7 @@
 | 6+ | Policy selection: keep the likelihood-ratio combination unless its estimated worst-type recall is below uniform, else switch to the robust LP; plus how many random audits the check needs | `scripts/policy_selection.py` | new | `policy_selection_report.txt`, `selection_results.csv`, `selection_audits_needed.csv` per environment |
 | 6+ | Figure for policy selection (all environments) | `scripts/plot_policy_selection.py` | new | `fig6_policy_selection.png` |
 | 6+ | Cross-environment figure: robust gain against the standard policy's worst-type recall relative to random auditing | `scripts/plot_cross_environment.py` | new | `fig7_cross_environment.png`, `fig7_cross_environment_points.csv` |
+| 6+ | Report figures 4 and 5: monitors' blind spots and per-type recall (standard vs robust) across environments | `scripts/plot_environment_comparison.py` | new | `fig_blind_spots.png`, `fig_per_type_recall.png`, `gate1_auroc_by_env.csv`, `per_type_recall_by_env.csv` |
 | 6 | Validation environments A (restaurant booking) and B (three-step errands): task domains | `envs/option_domains.py` | new | imported by the worker runner |
 | 6 | Worker runs for A and B (reuses the pilot's HFBackend, sampling, clustering and semantic entropy) | `envs/run_env_worker.py` | new | `rows.partial.jsonl`, `rows.jsonl`, `summary.txt` per run |
 | 6 | Step-by-step judge for A and B (reuses the pilot's HFJudge) | `envs/run_env_judge.py` | new | `judge_scores_stepwise.jsonl`, `judge_summary_stepwise.txt` per run |
