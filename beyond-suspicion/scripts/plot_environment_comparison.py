@@ -108,7 +108,8 @@ axes[0].set_yticks(range(4)); axes[0].set_yticklabels([LAB[t] for t in TYPES]); 
 for ax in axes[1:]: ax.tick_params(labelleft=False)
 axes[0].text(BUDGET + 0.008, -0.7, "random auditing", fontsize=7, color="0.4", va="center")
 axes[-1].legend(handles=[Line2D([], [], marker="o", ls="", mfc="white", mec="0.35", ms=5.5, label="standard"),
-                         Line2D([], [], marker="o", ls="", color="0.3", ms=5.5, label="robust")], loc="lower left", fontsize=7)
+                         Line2D([], [], marker="o", ls="", color="0.3", ms=5.5, label="robust")], loc="upper right", ncol=2, fontsize=7,
+                  handletextpad=0.1, columnspacing=0.8, borderaxespad=0.1)
 fig.subplots_adjust(wspace=0.1)
 fig.savefig(os.path.join(OUT, "fig_per_type_recall.png")); plt.close(fig)
 print("saved figures and tables to", OUT)

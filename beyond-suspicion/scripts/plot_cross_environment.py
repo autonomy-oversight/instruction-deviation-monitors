@@ -40,7 +40,7 @@ for _, r in P.iterrows():
                 mec=COL[r.env], ms=5, lw=1, capsize=2, zorder=3)
 ax.set_xlabel("Standard policy's worst-type recall\n(relative to random auditing)")
 ax.set_ylabel("Robust gain over best mixture\n(relative to budget)")
-ax.set_title("Gains only below random auditing")
+ax.set_title("Robust gain vs. starvation of the worst type")
 handles = [Line2D([], [], color=COL[e], marker="o", ls="", ms=5, label=e) for e in COL] + \
           [Line2D([], [], color="0.3", marker=MK[b], ls="", ms=5, label=f"{int(b*100)}% budget") for b in MK]
 ax.legend(handles=handles, loc="upper right", handletextpad=0.2, fontsize=7)

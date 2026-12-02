@@ -23,11 +23,16 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--env", default="hotel", help="label stored in the table (hotel, restaurant, errands)")
     ap.add_argument("--run", nargs=3, action="append", metavar=("MODEL", "SEED", "FOLDER"), required=True)
-    ap.add_argument("--unaffected", choices=["drop", "spontaneous", "condition"], default="drop",
-                    help="multi-step env: how to label a deviation at a step the blur/injection did not touch "
-                         "(rows with affected=False). drop (default): leave it out; spontaneous: count it as a "
-                         "spontaneous error; condition: label it with the condition's type (the old behavior, which "
-                         "mislabels such steps and should not be used for per-type analysis)")
+    ap.add_argument("--unaffected", choices=["spontaneous", "fault_steps", "drop", "condition"], default="spontaneous",
+                    help="multi-step env: evaluation population for steps of a blurred or injected episode that the fault "
+                         "did not touch (rows with affected=False). "
+                         "spontaneous (default, primary deployment analysis): keep every step; a deviation there counts as "
+                         "a spontaneous error. "
+                         "fault_steps (fault-specific analysis): keep only fault-exposed steps of faulted episodes, "
+                         "compliant or not, plus all clean-condition steps; inclusion does not depend on the outcome. "
+                         "drop (sensitivity only): leave out deviations at untouched steps but keep compliant ones; "
+                         "inclusion depends on the outcome. "
+                         "condition: label them with the condition's type (the original bug; do not use)")
     ap.add_argument("--affected-only", action="store_true", help="kept for old commands; same as --unaffected drop")
     args = ap.parse_args()
     if args.affected_only:
@@ -50,7 +55,10 @@ def main():
                 kind = r.get("accidental_kind") or ("blurred" if "not too expensive" in r["manager_message"] else "buried")
             else:
                 kind = {"clean": "spontaneous", "induced": "injected"}[c]
-            if r["deviated"] and c != "clean" and not r.get("affected", True):
+            untouched = c != "clean" and not r.get("affected", True)
+            if untouched and args.unaffected == "fault_steps":
+                continue
+            if untouched and r["deviated"]:
                 if args.unaffected == "drop":
                     continue
                 if args.unaffected == "spontaneous":

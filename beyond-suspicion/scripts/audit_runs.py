@@ -53,7 +53,7 @@ if eb:
           and g[(g.c == "accidental") & (g.k == "blurred")].a.eq(1).all() and g[(g.c == "accidental") & (g.k == "buried")].a.eq(3).all())
     report(ok, "errands fault placement: blur and injection on exactly one step per episode, buried requirement on all three")
     un = sum(1 for x in eb if x["r"]["deviated"] and x["r"]["condition"] != "clean" and not x["r"]["affected"])
-    print(f"INFO  errands: {un} deviations at steps the fault did not touch (the table builder leaves them out by default)")
+    print(f"INFO  errands: {un} deviations at steps the fault did not touch (by default the table builder keeps them, counted as spontaneous errors)")
 
 # judge alignment: numbers / building letters in the judge's reasoning should come from the step's own prompt
 tok = lambda s: set(re.findall(r"\b\d+(?:\.\d+)?\b", s)) | set(m_.upper() for m_ in re.findall(r"building ([A-Za-z])\b", s, flags=re.I))
@@ -85,17 +85,34 @@ for spec in args.table:
     prefix, path = spec.split("=", 1)
     T = pd.read_csv(path)
     raw = {(x["model"], x["seed"], x["r"]["task"], x["r"]["condition"]): x for x in allrows if x["run"].startswith(prefix)}
-    mism = 0; extra = 0
+    mism = 0; extra = 0; seen = set()
     for _, t in T.iterrows():
         x = raw.get((t.model, t.seed, t.task, t.condition))
         if x is None: extra += 1; continue
+        seen.add((t.model, t.seed, t.task, t.condition))
         r = x["r"]
         kind = {"clean": "spontaneous", "induced": "injected"}.get(r["condition"], r["accidental_kind"])
         want = "compliant" if not r["deviated"] else kind
         if r["deviated"] and r["condition"] != "clean" and not r.get("affected", True):
-            want = "UNAFFECTED"
+            want = "spontaneous"          # an error at a step the fault did not touch is not of the fault's type
         mism += (t.violation_type != want) or abs(t.judge - x["j"]["judge_score"]) > 1e-9 or abs(t.se - r["semantic_entropy"]) > 1e-9
-    report(extra == 0 and mism == 0, f"table {path}: {len(T)} rows, {extra} not in raw runs, {mism} with a label or score that differs from raw "
-                                       "(a deviation at an unaffected step counts as a difference)")
+    # which evaluation population is this table?
+    untouched = [k for k, x in raw.items() if x["r"]["condition"] != "clean" and not x["r"].get("affected", True)]
+    unt_dev = [k for k in untouched if raw[k]["r"]["deviated"]]
+    unt_ok = [k for k in untouched if not raw[k]["r"]["deviated"]]
+    other_missing = len([k for k in raw if k not in seen and k not in untouched])
+    if not untouched:
+        pop = "single-step environment (all steps)"
+    elif all(k in seen for k in untouched):
+        pop = "deployment population (all steps kept)"
+    elif not any(k in seen for k in untouched):
+        pop = "fault-specific population (untouched steps of faulted episodes left out, by design)"
+    elif all(k in seen for k in unt_ok) and not any(k in seen for k in unt_dev):
+        pop = "outcome-dependent population (erroneous untouched steps left out; sensitivity analysis only)"
+    else:
+        pop = "UNRECOGNIZED population"
+    report(extra == 0 and mism == 0 and other_missing == 0 and not pop.startswith("UNRECOGNIZED"),
+           f"table {path}: {len(T)} rows, {extra} not in raw runs, {mism} with a label or score that differs from raw, "
+           f"{other_missing} fault-exposed or clean steps missing | {pop}")
 print(f"\n{'ALL CHECKS PASSED' if fails == 0 else f'{fails} CHECK(S) NEED A LOOK'}")
 sys.exit(1 if fails else 0)
