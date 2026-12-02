@@ -13,4 +13,6 @@ python "$S/robust_allocation_lp.py"   "$RES/feasibility/decisions_table.csv" "$R
 python "$S/plot_robust_allocation.py" "$RES/robust_allocation"
 python "$S/exploration_streams.py"    "$RES/feasibility/decisions_table.csv" "$RES/exploration_streams"
 python "$S/plot_exploration_streams.py" "$RES/exploration_streams"
+python "$S/policy_selection.py"       "$RES/feasibility/decisions_table.csv" "$RES/policy_selection/hotel" hotel
+python "$S/plot_policy_selection.py"  "$RES/policy_selection/hotel"
 echo "All results written to $RES/"

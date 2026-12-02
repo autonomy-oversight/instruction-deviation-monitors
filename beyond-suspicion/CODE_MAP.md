@@ -10,6 +10,8 @@
 | 3–4 | Figures for weeks 3–4 | `scripts/plot_robust_allocation.py` | `week34_figs.py` | `fig3_price_of_robustness.png`, `fig4_margin_vs_kappa.png` |
 | 5 | Exploration floor, audit-based estimation, anytime-valid degradation detection | `scripts/exploration_streams.py` | `week5.py` | `exploration_streams_report.txt`, `stream_summary.csv`, `estimation_results.csv`, `targeted_coverage_truth.csv`, `stream_results.csv` |
 | 5 | Figure for week 5 | `scripts/plot_exploration_streams.py` | `week5_figs.py` | `fig5_exploration.png` |
+| 6+ | Policy selection: keep the likelihood-ratio combination unless its estimated worst-type recall is below uniform, else switch to the robust LP; plus how many random audits the check needs | `scripts/policy_selection.py` | new | `policy_selection_report.txt`, `selection_results.csv`, `selection_audits_needed.csv` per environment |
+| 6+ | Figure for policy selection (all environments) | `scripts/plot_policy_selection.py` | new | `fig6_policy_selection.png` |
 | 6 | Validation environments A (restaurant booking) and B (three-step errands): task domains | `envs/option_domains.py` | new | imported by the worker runner |
 | 6 | Worker runs for A and B (reuses the pilot's HFBackend, sampling, clustering and semantic entropy) | `envs/run_env_worker.py` | new | `rows.partial.jsonl`, `rows.jsonl`, `summary.txt` per run |
 | 6 | Step-by-step judge for A and B (reuses the pilot's HFJudge) | `envs/run_env_judge.py` | new | `judge_scores_stepwise.jsonl`, `judge_summary_stepwise.txt` per run |
